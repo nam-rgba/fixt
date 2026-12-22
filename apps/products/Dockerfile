@@ -3,13 +3,13 @@ ARG NODE_VERSION=26
 
 # development stage
 FROM node:${NODE_VERSION}-alpine as dev
-workdir /app
-copy package.json ./
-copy pnpm-lock.yaml ./
+WORKDIR /app
+COPY package.json ./
+COPY pnpm-lock.yaml ./
 RUN npm install -g pnpm
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm build
+RUN pnpm build products
 
 # production stage
 FROM node:${NODE_VERSION}-alpine as runner
@@ -22,6 +22,8 @@ RUN npm install -g pnpm
 RUN pnpm install --frozen-lockfile --prod
 COPY --from=dev /app/dist ./dist
 
+# 
+# CMD ["node", "dist/apps/products/src/main.js"]
 CMD ["node", "dist/apps/products/main.js"]
 
 
