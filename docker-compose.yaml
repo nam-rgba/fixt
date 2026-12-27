@@ -1,0 +1,49 @@
+services:
+  products:
+    build:
+      context: .
+      # chỉ định dockerfile và target để build image
+      dockerfile: ./apps/products/Dockerfile
+      target: dev
+    # ghi đè command để chạy ứng dụng trong môi trường dev
+    command: pnpm dev products
+    ports:
+      - '3000:3000'
+    # mount thư mục hiện tại vào container để đồng bộ code
+    volumes:
+      - .:/app
+      - /app/node_modules
+    # chờ mysql service khởi động xong mới chạy service này
+    depends_on:
+      mysql:
+        condition: service_healthy
+  # cấu hình service mysql
+  mysql:
+    image: mysql:8.4
+    # cấu hình biến môi trường cho mysql, username mặc định là root, password và database được lấy từ file .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    # map port 3306 ra ngoài để dùng dbeaver
+    ports:
+      - '3306:3306'
+    # mount volume để lưu dữ liệu mysql ra ngoài, tránh mất dữ liệu khi container bị xóa
+    volumes:
+      - mysql_data:/var/lib/mysql
+    # kiểm tra trạng thái sức khỏe của service
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'mysqladmin',
+          'ping',
+          '-h',
+          'localhost',
+          '-p${MYSQL_ROOT_PASSWORD}',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+# khai báo volume để lưu dữ liệu mysql ra ngoài
+volumes:
+  mysql_data:
