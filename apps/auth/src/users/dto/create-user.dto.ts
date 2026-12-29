@@ -12,7 +12,7 @@ export class CreateUserDto {
 
   @IsNotEmpty()
   @IsStrongPassword({
-    minLength: 8,
+    minLength: 6,
   })
   password: string;
 }
